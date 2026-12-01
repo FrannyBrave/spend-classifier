@@ -1,6 +1,28 @@
 # Spend Classifier
 
-A Streamlit app that uses the Claude API to classify procurement purchase-order lines into spend categories, with a human review queue for low-confidence predictions.
+A Streamlit app with Anthropic Claude and an OpenAI function-calling integration that uses LLMs to classify procurement purchase-order lines into spend categories, with a human review queue for low-confidence predictions.
+
+---
+
+## Multi-provider extension
+
+Select Claude Haiku, Claude Sonnet, or GPT-4.1 mini in the model selector. Both providers use the same classification instructions, six-category output contract, local validation, and review workflow. The OpenAI adapter requests a single named function with strict JSON Schema and disables parallel calls and SDK retries.
+
+```mermaid
+flowchart LR
+    P["Purchase-order line"] --> S{"Provider selection"}
+    S --> C["Claude tool calling"]
+    S --> O["OpenAI strict function calling"]
+    C --> V["Shared output validation"]
+    O --> V
+    V --> R["Confidence-based review and scoring"]
+```
+
+**Evidence status:** OpenAI integration code and mocked-response tests are included. No live OpenAI benchmark has been run or claimed. Existing Claude results are historical, unchanged. GitHub Copilot and Azure AI Foundry usage are not claimed.
+
+To run a paid OpenAI comparative benchmark locally, set `OPENAI_API_KEY` in your private environment, optionally set `OPENAI_INPUT_PRICE_PER_M` and `OPENAI_OUTPUT_PRICE_PER_M` to current model prices, then run `python run_batch.py --model openai`. This sends 74 synthetic lines to OpenAI; review current prices and your account budget first. The reused dataset is a comparative benchmark, not a fresh held-out evaluation. Confidence is model-reported and not calibrated across providers. Errors are reported separately from accuracy among successful responses.
+
+Run offline adapter tests with `python -m unittest discover -s tests -v`. Tests mock API responses; they do not prove live service compatibility.
 
 ---
 
@@ -22,7 +44,7 @@ Categorizing PO lines is one of the most repetitive tasks in procurement. Analys
 
 ## How it works
 
-1. Each PO line (supplier, description, amount) is sent to the Claude API with a system prompt containing the category definitions and tie-breaker rules.
+1. Each PO line (supplier, description, amount) is sent to the selected provider API with a system prompt containing the category definitions and tie-breaker rules.
 2. The model responds by calling a structured tool (`record_classification`) that enforces a valid category, a 0–1 confidence score, and a one-sentence reason — no text parsing needed.
 3. Lines above the confidence threshold are auto-accepted; lines below go to the review queue.
 4. Final categories (AI or human-corrected) are scored against an answer key.
@@ -58,6 +80,8 @@ Create a `.env` file in the project root:
 
 ```
 ANTHROPIC_API_KEY=your_key_here
+# Optional alternative provider:
+OPENAI_API_KEY=your_openai_key_here
 ```
 
 ---
@@ -105,6 +129,6 @@ Haiku delivers the same accuracy at about 18 times lower cost and somewhat lower
 
 ## How this was built
 
-Built with [Claude Code](https://claude.ai/code) as a personal demo project. The PO lines and answer key are fully synthetic — not real company data.
+Originally built with [Claude Code](https://claude.ai/code) as a personal demo project. The OpenAI extension was implemented with ChatGPT-assisted repository editing; firsthand Copilot use and live OpenAI benchmarking remain separate exercises. The PO lines and answer key are fully synthetic — not real company data.
 
 The app was developed iteratively: project scaffolding, then the classifier with structured tool use, then the batch runner, then each tab of the UI, with the prompt and model tested against the answer key at each step.
