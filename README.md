@@ -18,11 +18,11 @@ flowchart LR
     V --> R["Confidence-based review and scoring"]
 ```
 
-**Evidence status:** OpenAI integration code and mocked-response tests are included. No live OpenAI benchmark has been run or claimed. Existing Claude results are historical, unchanged. GitHub Copilot and Azure AI Foundry usage are not claimed.
+**Evidence status (December 1, 2026):** Six offline tests passed on Python 3.14.8; the owner verified the Streamlit interface, reproduced a live response parsing issue, retested the corrected adapter successfully, and completed a live 74-line OpenAI benchmark with zero API errors. Existing Claude results are historical and unchanged. GitHub Copilot and Azure AI Foundry usage are not claimed.
 
 To run a paid OpenAI comparative benchmark locally, set `OPENAI_API_KEY` in your private environment, optionally set `OPENAI_INPUT_PRICE_PER_M` and `OPENAI_OUTPUT_PRICE_PER_M` to current model prices, then run `python run_batch.py --model openai`. This sends 74 synthetic lines to OpenAI; review current prices and your account budget first. The reused dataset is a comparative benchmark, not a fresh held-out evaluation. Confidence is model-reported and not calibrated across providers. Errors are reported separately from accuracy among successful responses.
 
-Run offline adapter tests with `python -m unittest discover -s tests -v`. Tests mock API responses; they do not prove live service compatibility.
+Run offline adapter tests with `python -m unittest discover -s tests -v`. Tests mock API responses; live compatibility was separately checked by the owner. A regression test covers the observed response containing a complete function call with a `stop` finish reason; refusals, truncated responses, unexpected calls and invalid arguments remain rejected.
 
 ---
 
@@ -56,7 +56,9 @@ Categorizing PO lines is one of the most repetitive tasks in procurement. Analys
 ```
 spend-classifier/
 ├── app.py              # Streamlit UI (Classify, Review Queue, Results tabs)
-├── classifier.py       # classify_line() — single API call, structured output
+├── classifier.py       # provider dispatch and shared validation
+├── openai_provider.py  # strict OpenAI function calling adapter
+├── tests/              # offline provider and regression tests
 ├── run_batch.py        # Batch runner: classifies all lines, scores accuracy, saves CSV
 ├── config.py           # Model IDs and pricing constants, loads .env
 ├── data/
@@ -95,7 +97,7 @@ streamlit run app.py
 ## Run the batch scorer
 
 ```bash
-python run_batch.py --model haiku    # or --model sonnet
+python run_batch.py --model haiku    # or --model sonnet / --model openai
 ```
 
 The batch scorer will not overwrite a saved results file if more than 10% of rows errored (for example during an API outage); pass `--force` to override. It exits with code 1 when a run fails.
@@ -106,7 +108,7 @@ Live classification spends the API credits of whoever owns the key, so for a pub
 
 - `SPEND_CLASSIFIER_DISABLE_LIVE=1` turns off the "Run classification" button, leaving the saved-results demo.
 - `SPEND_CLASSIFIER_MAX_ROWS=100` (the default) caps the rows accepted from an uploaded CSV.
-- Set a monthly spend limit on the key in the Anthropic Console.
+- Keep API credentials private; configure provider-side spending controls. Public demos should keep live calls disabled.
 
 ---
 
@@ -114,21 +116,25 @@ Live classification spends the API credits of whoever owns the key, so for a pub
 
 Scored on this test set: 74 synthetic PO lines, confidence threshold 75%. These figures come from the saved batch runs in `results/`, not from a live run in the app.
 
-|                       | Haiku            | Sonnet           |
-|-----------------------|------------------|------------------|
-| Accuracy              | 98.6% (73/74)    | 98.6% (73/74)    |
-| Total cost            | $0.0169          | $0.3140          |
-| Avg sec / line        | 1.68 s           | 2.23 s           |
-| Lines sent to review  | 12               | 15               |
+| Metric | Claude Haiku | Claude Sonnet | OpenAI GPT-4.1 mini |
+|---|---:|---:|---:|
+| Accuracy | 98.6% (73/74) | 98.6% (73/74) | 95.9% (71/74) |
+| Historical estimated cost | $0.0169 | $0.3140 | Not configured |
+| Average seconds / line | 1.68 | 2.23 | 1.213 |
+| Lines sent to review (<75% confidence) | 12 | 15 | 5 |
 
-Both models missed one line each, and the misses were different lines: PO-1074 for Haiku and PO-1050 for Sonnet. The answer key flags both as ambiguous. On the Haiku run, all 62 lines above the threshold were correct, and its one error fell within the 12 flagged for review. The confidence score was a useful signal here: a reviewer needed to look at only 12 lines rather than all 74.
+OpenAI run: `gpt-4.1-mini-2025-04-14`, December 1, 2026, 46,213 input tokens, 2,925 output tokens, 0 API errors. [Saved OpenAI results](results/gpt-4.1-mini-2025-04-14.csv). Actual billed cost was not measured; token pricing can be configured locally.
 
-Haiku delivers the same accuracy at about 18 times lower cost and somewhat lower latency. For a task like spend classification, where the categories are well-defined and a review queue handles edge cases, Haiku is the practical choice.
+**Error analysis:** OpenAI missed PO-1020 (floor marking tape, Facilities instead of MRO), PO-1067 (vague IT supplier charge, Professional Services instead of IT & Software), and PO-1074 (ambiguous electrical components, Direct Materials instead of MRO). Only PO-1067 fell below the 75% review threshold. Two wrong predictions had 90% model-reported confidence; 2 of 69 auto-accepted predictions were wrong. Confidence is not calibrated probability and lower review volume alone is not proof of better quality.
+
+The historical Claude runs each missed one different ambiguous line (Haiku PO-1074; Sonnet PO-1050). Haiku caught its error in its review queue. Retain Haiku as the default on this small benchmark: higher observed accuracy than OpenAI, its sole error flagged for review, and lower historical estimated cost than Sonnet. OpenAI was fastest in this run. No prompt tuning was performed against the OpenAI errors.
+
+**Limitations:** one OpenAI batch compared with historical Claude runs, not a controlled simultaneous experiment; the same small synthetic answer key was reused, not an independent held-out set. Latency and prices can change. No production outcomes, confidence calibration, or statistical superiority are established. 
 
 ---
 
 ## How this was built
 
-Originally built with [Claude Code](https://claude.ai/code) as a personal demo project. The OpenAI extension was implemented with ChatGPT-assisted repository editing; firsthand Copilot use and live OpenAI benchmarking remain separate exercises. The PO lines and answer key are fully synthetic — not real company data.
+Originally built with [Claude Code](https://claude.ai/code) as a personal demo project. The OpenAI extension was implemented with ChatGPT-assisted repository editing; the owner performed local testing, live diagnosis and retesting, and committed the measured benchmark results. Firsthand Copilot and Azure AI Foundry use remain separate exercises. The PO lines and answer key are fully synthetic — not real company data.
 
 The app was developed iteratively: project scaffolding, then the classifier with structured tool use, then the batch runner, then each tab of the UI, with the prompt and model tested against the answer key at each step.
