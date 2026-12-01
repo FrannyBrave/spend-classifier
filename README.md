@@ -4,6 +4,12 @@ A Streamlit app with Anthropic Claude and an OpenAI function-calling integration
 
 ---
 
+## Quick product preview
+
+![Spend Classifier results dashboard showing accuracy and confidence-based review](results-dashboard.webp)
+
+*Actual Streamlit interface displaying saved Claude Haiku benchmark results on 74 synthetic purchase-order lines. The 75% confidence threshold routes 12 lines to human review.*
+
 ## Multi-provider extension
 
 Select Claude Haiku, Claude Sonnet, or GPT-4.1 mini in the model selector. Both providers use the same classification instructions, six-category output contract, local validation, and review workflow. The OpenAI adapter requests a single named function with strict JSON Schema and disables parallel calls and SDK retries.
