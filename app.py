@@ -6,7 +6,8 @@ import streamlit as st
 
 from classifier import classify_line, CATEGORIES
 from config import (
-    HAIKU_MODEL, SONNET_MODEL,
+    HAIKU_MODEL, SONNET_MODEL, OPENAI_MODEL,
+    OPENAI_INPUT_PRICE_PER_M, OPENAI_OUTPUT_PRICE_PER_M,
     HAIKU_INPUT_PRICE_PER_M, HAIKU_OUTPUT_PRICE_PER_M,
     SONNET_INPUT_PRICE_PER_M, SONNET_OUTPUT_PRICE_PER_M,
 )
@@ -104,9 +105,10 @@ with tab_classify:
     with col_model:
         model_label = st.selectbox(
             "Model",
-            options=["Haiku (fast, cheap)", "Sonnet (accurate, slower)"],
+            options=["Haiku (Anthropic)", "Sonnet (Anthropic)", "GPT-4.1 mini (OpenAI)"],
         )
-    model_id = HAIKU_MODEL if model_label.startswith("Haiku") else SONNET_MODEL
+    model_id = {"Haiku (Anthropic)": HAIKU_MODEL, "Sonnet (Anthropic)": SONNET_MODEL,
+                "GPT-4.1 mini (OpenAI)": OPENAI_MODEL}[model_label]
 
     # Load data: uploaded file or default sample
     if uploaded is not None:
@@ -164,7 +166,7 @@ with tab_classify:
         saved_path = RESULTS_DIR / f"{model_id.replace('/', '-')}.csv"
         shown_path = f"results/{saved_path.name}"
         if not saved_path.exists():
-            st.error(f"No saved results found at `{shown_path}`. Run `python run_batch.py --model {'haiku' if model_id == HAIKU_MODEL else 'sonnet'}` first.")
+            st.error(f"No saved results found at `{shown_path}`. Run `python run_batch.py --model {'haiku' if model_id == HAIKU_MODEL else ('sonnet' if model_id == SONNET_MODEL else 'openai')}` first.")
         elif "line_id" not in df_input.columns:
             st.error("Saved results are matched by `line_id`, but this CSV has no `line_id` column. Remove the upload to use the sample data.")
         else:
@@ -426,6 +428,7 @@ with tab_results:
     _MODEL_META = {
         HAIKU_MODEL:  ("Haiku",  HAIKU_INPUT_PRICE_PER_M,  HAIKU_OUTPUT_PRICE_PER_M),
         SONNET_MODEL: ("Sonnet", SONNET_INPUT_PRICE_PER_M, SONNET_OUTPUT_PRICE_PER_M),
+        OPENAI_MODEL: ("GPT-4.1 mini", OPENAI_INPUT_PRICE_PER_M, OPENAI_OUTPUT_PRICE_PER_M),
     }
 
     if not os.path.exists(ANSWER_KEY_PATH):
@@ -547,6 +550,9 @@ with tab_results:
             if (RESULTS_DIR / f"{model_slug[m]}.csv").exists()
         }
 
+        if OPENAI_MODEL not in saved:
+            st.caption("OpenAI benchmark pending: no measured OpenAI results are bundled.")
+
         if len(saved) < 2:
             missing_names = [_MODEL_META[m][0] for m in _MODEL_META if m not in saved]
             st.info(
@@ -569,7 +575,7 @@ with tab_results:
                 total_cost = (
                     df_saved["input_tokens"].sum()  * price_in +
                     df_saved["output_tokens"].sum() * price_out
-                ) / 1_000_000
+                ) / 1_000_000 if price_in is not None and price_out is not None else None
 
                 # Avg latency
                 avg_latency = df_saved["latency_seconds"].mean()
@@ -579,7 +585,7 @@ with tab_results:
 
                 col.markdown(f"### {label}")
                 col.metric("Accuracy",           f"{acc:.1%}")
-                col.metric("Total cost",         f"${total_cost:.4f}")
+                col.metric("Estimated cost", f"${total_cost:.4f}" if total_cost is not None else "Not configured")
                 col.metric("Avg sec / line",     f"{avg_latency:.2f}s")
                 col.metric("Lines to review",    int(n_review),
                            help=f"Confidence < {threshold:.0%}")
