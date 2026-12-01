@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 import anthropic
 
-from config import ANTHROPIC_API_KEY, HAIKU_MODEL
+from config import ANTHROPIC_API_KEY, HAIKU_MODEL, OPENAI_MODEL
 
 logger = logging.getLogger(__name__)
 
@@ -134,6 +134,22 @@ def _format_amount(amount) -> str:
     return f"{value:,.2f}"
 
 
+def validate_classification(result):
+    """Reject malformed responses consistently across providers."""
+    if not isinstance(result, dict) or set(result) != {"category", "confidence", "reason"}:
+        raise ValueError("Unexpected classification fields.")
+    category, confidence, reason = result["category"], result["confidence"], result["reason"]
+    if not isinstance(category, str) or category not in CATEGORIES:
+        raise ValueError("Unknown category.")
+    if isinstance(confidence, bool) or not isinstance(confidence, (float, int)):
+        raise ValueError("Invalid confidence type.")
+    if not math.isfinite(confidence) or not 0 <= confidence <= 1:
+        raise ValueError("Confidence outside [0, 1].")
+    if not isinstance(reason, str) or not reason.strip():
+        raise ValueError("Missing reason.")
+    return category, float(confidence), reason.strip()
+
+
 def classify_line(
     supplier: str,
     description: str,
@@ -156,6 +172,13 @@ def classify_line(
         f"Description: {_clean_text(description)}\n"
         f"Amount (USD): {_format_amount(amount)}"
     )
+
+    import os
+    if os.getenv("SPEND_CLASSIFIER_DISABLE_LIVE", "").strip() == "1":
+        raise RuntimeError("Live API calls are disabled.")
+    if model == OPENAI_MODEL:
+        from openai_provider import classify_openai
+        return classify_openai(user_message, SYSTEM_PROMPT, TOOL_SCHEMA, validate_classification, model)
 
     start = time.perf_counter()
     try:
@@ -194,19 +217,12 @@ def classify_line(
             f"(stop_reason={response.stop_reason})."
         )
 
-    result = tool_block.input
     try:
-        category = result["category"]
-        reason = str(result["reason"])
-        confidence = float(result["confidence"])
-    except (KeyError, TypeError, ValueError):
+        category, confidence, reason = validate_classification(tool_block.input)
+        if tool_block.name != TOOL_NAME:
+            raise ValueError("Unexpected tool.")
+    except (ValueError, TypeError, AttributeError):
         return _fail("Tool output was missing or malformed.")
-
-    if category not in CATEGORIES:
-        return _fail(f"Model returned an unknown category: {category!r}.")
-    if confidence != confidence:  # NaN
-        return _fail("Model returned a non-numeric confidence.")
-    confidence = min(1.0, max(0.0, confidence))  # schema can't enforce the range
 
     return {
         "category": category,
