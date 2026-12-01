@@ -1,0 +1,75 @@
+line_id,predicted_category,confidence,reason,input_tokens,output_tokens,tokens,latency_seconds
+PO-1001,Direct Materials,1.0,"Bearings are parts that go directly into the products being built and sold, thus classified as Direct Materials.",630,34,664,2.001
+PO-1002,Direct Materials,1.0,Pump housing casting is a raw material part going directly into the product being built and sold.,628,33,661,1.696
+PO-1003,Direct Materials,0.95,"304 SS sheet is raw material likely to be used in product manufacturing, thus classified as Direct Materials with high confidence.",631,38,669,1.354
+PO-1004,Direct Materials,0.95,"Mechanical seal assemblies are parts that go directly into the pump products being built, thus classified as Direct Materials with high confidence.",631,39,670,1.617
+PO-1005,Direct Materials,1.0,"The purchase is for motors which are parts that go into the products being built and sold, fitting directly as Direct Materials.",633,39,672,1.11
+PO-1006,Direct Materials,1.0,"Hex bolts are fasteners that are typically used as parts going directly into the product being built, thus classified as Direct Materials.",635,40,675,1.141
+PO-1007,Direct Materials,0.9,"Nitrile O-ring kits for compressor valves are parts that go into the product, so they are classified as Direct Materials.",629,40,669,1.207
+PO-1008,Direct Materials,0.95,"The pressure switch is a part used in the OEM build, directly going into the product being built and sold, so it is classified as Direct Materials.",626,45,671,1.044
+PO-1009,Direct Materials,1.0,"Impeller bronze parts are machined components used directly in the product being built, fitting the Direct Materials category.",628,37,665,0.959
+PO-1010,Direct Materials,1.0,"Carbon steel bar stock is a raw material that is used in producing products, so it classifies as Direct Materials with high confidence.",633,39,672,0.988
+PO-1011,Direct Materials,0.9,"Powder coating applied to compressor enclosures is a coating that becomes part of the product, thus classified as Direct Materials.",633,39,672,1.126
+PO-1012,Direct Materials,1.0,"The description indicates Variable Frequency Drives (VFD) for packaged unit build, which are components integrated into the products, classifying them as Direct Materials.",633,43,676,1.423
+PO-1013,Direct Materials,1.0,"The gasket kit is a part that goes into the compressor head, which is the product being built and sold, fitting the Direct Materials category.",631,41,672,1.099
+PO-1014,Direct Materials,1.0,"Tapered roller bearings are parts that go into the products being built, making them Direct Materials.",631,35,666,1.403
+PO-1015,MRO,0.9,"Replacement drill bits labeled as 'maint crib' indicate tools for maintenance purposes, fitting Maintenance, Repair & Operations (MRO).",623,40,663,1.195
+PO-1016,MRO,1.0,"This is forklift maintenance service for equipment used in production or operations, which fits MRO as it keeps production equipment and the shop running.",626,42,668,1.552
+PO-1017,MRO,0.9,"These items (shop rags, nitrile gloves, safety glasses) are consumables used to keep the shop and equipment running safely, fitting the MRO category rather than going into the product.",626,54,680,1.309
+PO-1018,MRO,0.9,"Hydraulic oil is typically used for maintenance and operation of production equipment, not as a part of the finished product, so it is classified as MRO.",629,46,675,1.014
+PO-1019,MRO,0.95,"The replacement contactor is a component used for maintenance or repair of production equipment (CNC lathe), thus fitting MRO category as it keeps the equipment running rather than being part of the final product.",623,56,679,1.34
+PO-1020,Facilities,0.9,"The floor marking tape is used for marking floors in the facility, which relates to building and grounds maintenance rather than being part of the product or production equipment.",628,45,673,1.39
+PO-1021,MRO,0.95,"The purchase is for an emergency spindle rebuild, which is maintenance on production equipment, falling under MRO for keeping the equipment running.",626,41,667,1.073
+PO-1022,MRO,1.0,"Bearings are for conveyor repair in the maintenance department, so they are used for upkeep of production equipment, classifying them as MRO.",625,41,666,1.024
+PO-1023,MRO,0.9,"Way oil and coolant concentrate for machine shop are consumables used to maintain production equipment operation, thus classified as MRO.",625,39,664,0.951
+PO-1024,MRO,1.0,"Torque wrench calibration is a maintenance activity to keep production tools accurate and operational, which falls under Maintenance, Repair & Operations (MRO).",621,42,663,1.188
+PO-1025,MRO,0.9,"The purchase is for annual inspection of an overhead crane, which is equipment maintenance keeping production equipment running, so it falls under Maintenance, Repair & Operations (MRO).",625,48,673,1.111
+PO-1026,MRO,1.0,"Fasteners restocked for the maintenance crib are used for keeping production equipment and the shop running, fitting the MRO category.",622,40,662,1.248
+PO-1027,Logistics & Freight,1.0,"The description clearly indicates this is an LTL freight shipment, which falls under Logistics & Freight as it involves moving goods.",628,41,669,1.33
+PO-1028,Logistics & Freight,1.0,"The purchase is for ocean freight charges related to inbound castings, which is a transportation service, so it fits Logistics & Freight.",626,43,669,1.842
+PO-1029,Logistics & Freight,1.0,"The description indicates an expedited truckload service for a customer order, which clearly falls under transportation of goods.",627,38,665,0.968
+PO-1030,Logistics & Freight,1.0,"Small parcel shipping is a transportation service used to move goods, which fits the Logistics & Freight category.",625,35,660,1.18
+PO-1031,Logistics & Freight,1.0,"Customs brokerage fees are directly related to the movement and storage of goods, fitting into the Logistics & Freight category.",625,38,663,1.288
+PO-1032,Logistics & Freight,1.0,"Demurrage charges are fees related to container storage and delay in shipping, which clearly fall under Logistics & Freight as moving or storing goods.",626,43,669,0.96
+PO-1033,Logistics & Freight,1.0,"The charge is specifically a freight charge, which falls under Logistics & Freight regardless of the supplier or product being castings.",623,39,662,1.519
+PO-1034,Logistics & Freight,1.0,Overnight shipping of samples to a customer is clearly a logistics and freight expense for parcel shipping services.,618,35,653,0.951
+PO-1035,Logistics & Freight,1.0,"3PL storage overflow refers to third-party logistics storage services, which belong to Logistics & Freight as it involves warehousing and handling of goods.",624,45,669,1.628
+PO-1036,Logistics & Freight,1.0,"Fuel surcharges are costs related to freight and transportation services, thus classified under Logistics & Freight.",619,34,653,0.877
+PO-1037,IT & Software,1.0,"Annual license renewal for CAD software seats is software licensing cost, fitting IT & Software category.",623,34,657,0.982
+PO-1038,IT & Software,1.0,"Laptops are technology hardware, classified as IT & Software regardless of user department.",623,32,655,1.004
+PO-1039,IT & Software,0.95,"Data warehouse compute credits are technology service expenses for cloud computing resources, which fits into IT & Software category.",622,37,659,1.128
+PO-1040,IT & Software,0.9,"The purchase is for laptop screen repair, which is IT equipment upkeep, fitting into IT & Software category.",622,37,659,1.231
+PO-1041,IT & Software,0.95,"Firewall support contract is an IT service related to network security and software, fitting clearly into IT & Software category.",623,38,661,0.912
+PO-1042,IT & Software,1.0,"The purchase is a SaaS e-signature subscription, which is a software service license, fitting clearly into IT & Software category.",623,40,663,1.233
+PO-1043,IT & Software,1.0,"Monitors and docking stations are technology hardware used for IT purposes, fitting clearly in IT & Software category.",626,37,663,1.026
+PO-1044,IT & Software,0.95,"A network switch is IT hardware used on the plant floor, thus classified as IT & Software per rule 4.",621,39,660,1.383
+PO-1045,IT & Software,1.0,"ERP user licenses are software licenses, clearly belonging to the IT & Software category.",623,32,655,1.081
+PO-1046,IT & Software,0.9,"Barcode scanners are technology hardware used in the warehouse, thus classified as IT & Software.",621,33,654,1.346
+PO-1047,Professional Services,0.9,"The purchase is for a consulting service related to procurement process assessment, which fits Professional Services category as it is paid expertise rather than goods or facility upkeep.",624,45,669,0.975
+PO-1048,Professional Services,1.0,"Contract review by a legal firm is paid expertise or labor bought as a service, matching Professional Services.",623,33,656,1.001
+PO-1049,Professional Services,1.0,"Temporary labor for assembly line work is paid expertise or labor bought as a service, fitting the Professional Services category.",623,35,658,1.26
+PO-1050,Professional Services,1.0,"ERP configuration consulting is paid expertise bought as a service, fitting Professional Services exactly.",624,29,653,1.037
+PO-1051,Professional Services,0.9,"The purchase is for an ISO 9001 surveillance audit fee, which is a paid expertise service provided by Clearview Audit Partners, fitting clearly into Professional Services.",624,47,671,1.562
+PO-1052,Professional Services,1.0,"Lean six sigma green belt training is a paid service of expertise to improve business processes, classified as Professional Services.",625,37,662,1.299
+PO-1053,Professional Services,1.0,"The description specifies 'trade compliance advisory,' which is a consulting service provided by a legal firm, thus classified as Professional Services.",623,38,661,0.977
+PO-1054,Professional Services,0.9,"Recruiter fees for hiring maintenance technicians are a service related to staffing and recruiting, fitting under Professional Services.",622,36,658,1.148
+PO-1055,Professional Services,1.0,"Translation of operating manuals is expert labor performed as a service, thus classified as Professional Services.",622,33,655,1.464
+PO-1056,Professional Services,1.0,"Environmental compliance consulting is a paid expertise service, fitting clearly into Professional Services.",620,28,648,0.808
+PO-1057,Facilities,0.9,Janitorial services for office and plant cleaning fall under Facilities as they relate to running and maintaining the buildings and grounds.,623,37,660,1.138
+PO-1058,Facilities,1.0,"Electricity for the plant building is a utility expense, which falls under Facilities.",624,28,652,1.183
+PO-1059,Facilities,0.9,"Security guard services are related to running the building and grounds, so they belong in Facilities.",621,32,653,1.346
+PO-1060,Facilities,1.0,"The service is specifically for HVAC preventive maintenance on the office building, which is classified as Facilities because it involves maintaining the building environment rather than production equipment.",621,42,663,1.302
+PO-1061,Facilities,0.9,"Landscaping and snow removal are services related to maintenance of the grounds and building environment, which falls under Facilities.",619,37,656,0.875
+PO-1062,Facilities,0.9,"Dumpster pickup and recycling services are related to waste management for the building and grounds, so classified as Facilities.",622,35,657,1.226
+PO-1063,Facilities,1.0,"Roof leak repair is a building maintenance task, so this clearly fits Facilities category as it is upkeep of the admin building rather than production equipment.",621,42,663,1.257
+PO-1064,Facilities,0.9,"Water and sewer charges are related to running the plant building and grounds, fitting Facilities category due to utilities expense.",622,36,658,0.896
+PO-1065,Facilities,0.9,"Breakroom coffee and office supplies support running the building and employee areas, fitting the Facilities category.",620,33,653,1.335
+PO-1066,Facilities,0.9,"Badge access system maintenance relates to building security systems, which is part of running the building and grounds, thus classified as Facilities.",623,39,662,1.233
+PO-1067,Professional Services,0.3,"The description is vague, but 'Misc charges' from a provider named 'Metro Tech Solutions' suggests likely professional or consulting services; confidence is low due to insufficient detail.",619,49,668,1.22
+PO-1068,MRO,0.3,"Supplier name suggests industrial tools which are commonly related to maintenance, repair, and operations, but the description gives no specifics, so confidence is low due to limited information.",620,48,668,1.224
+PO-1069,Professional Services,0.3,"The supplier is a consulting firm and the description 'Phase 2' suggests a consulting or project service, but details are insufficient to be certain.",620,44,664,1.596
+PO-1070,Logistics & Freight,0.3,"The supplier name suggests a freight company, and the description 'Adjustment' likely relates to a freight charge credit or refund, but the description is vague so confidence is low.",625,51,676,1.103
+PO-1071,Facilities,0.3,"Description is vague, but 'Supplies' from an office supplier are most likely office or breakroom supplies, which fall under Facilities; confidence is low due to limited detail.",615,49,664,1.114
+PO-1072,Direct Materials,0.9,"The description includes 'material' indicating raw material for products and a 'rush cutting fee' which is part of preparing direct materials, so this spend is classified as Direct Materials.",621,50,671,1.186
+PO-1073,MRO,0.9,"Pattern repair is maintenance of production tooling, which keeps the equipment running rather than being part of the product itself.",625,37,662,1.17
+PO-1074,Direct Materials,0.9,"Wire, terminals, and heat shrink are components typically used in the manufacture of electrical products, fitting the definition of Direct Materials that go into the products being built and sold.",623,49,672,1.406
