@@ -54,8 +54,11 @@ def classify_openai(user_message, system_prompt, tool_schema, validate, model=OP
         choice = response.choices[0]
         message = choice.message
         calls = message.tool_calls or []
-        if (choice.finish_reason != "tool_calls" or getattr(message, "refusal", None)
-                or len(calls) != 1 or calls[0].function.name != tool_schema["name"]):
+        # A live response returned "stop" with a complete named function call.
+        # Require the actual call and validated arguments, not just its finish label.
+        if (choice.finish_reason not in ("tool_calls", "stop") or getattr(message, "refusal", None)
+                or len(calls) != 1 or getattr(calls[0], "type", None) != "function"
+                or calls[0].function.name != tool_schema["name"]):
             raise ValueError("Expected one complete classification function call.")
         result = validate(json.loads(calls[0].function.arguments))
     except (ValueError, TypeError, KeyError, AttributeError, IndexError):
