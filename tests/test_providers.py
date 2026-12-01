@@ -8,8 +8,8 @@ from config import OPENAI_MODEL
 import openai_provider
 
 
-def response(arguments='{"category":"MRO","confidence":0.8,"reason":"Equipment upkeep."}', finish="tool_calls", name="record_classification", refusal=None, count=1):
-    call = NS(function=NS(name=name, arguments=arguments))
+def response(arguments='{"category":"MRO","confidence":0.8,"reason":"Equipment upkeep."}', finish="tool_calls", name="record_classification", refusal=None, count=1, call_type="function"):
+    call = NS(type=call_type, function=NS(name=name, arguments=arguments))
     return NS(usage=NS(prompt_tokens=120, completion_tokens=20),
               choices=[NS(finish_reason=finish, message=NS(tool_calls=[call]*count, refusal=refusal))])
 
@@ -37,11 +37,18 @@ class ProviderTests(unittest.TestCase):
         self.assertEqual(r["confidence"], 0.8)
         self.assertEqual((r["input_tokens"], r["output_tokens"]), (120, 20))
 
+    def test_observed_stop_with_complete_function(self):
+        r = self.invoke(response('{"category":"MRO","confidence":1.0,"reason":"CNC machine preventive maintenance is equipment upkeep."}', finish="stop"))
+        self.assertEqual(r["category"], "MRO")
+        self.assertEqual(r["confidence"], 1.0)
+
     def test_invalid_outputs(self):
         for r in [response("bad json"), response('{"category":"unknown","confidence":0.8,"reason":"x"}'),
                   response('{"category":"MRO","confidence":2,"reason":"x"}'),
                   response('{"category":"MRO","confidence":true,"reason":"x"}'),
-                  response(finish="length"), response(count=0), response(count=2),
+                  response(finish="length"), response(finish="content_filter"), response(count=0), response(count=2),
+                  response(finish="stop", count=0), response(finish="stop", count=2),
+                  response(finish="stop", refusal="refused"), response(call_type="custom"),
                   response(name="wrong"), response(refusal="refused")]:
             with self.subTest(r=r):
                 self.assertEqual(self.invoke(r)["category"], "error")
