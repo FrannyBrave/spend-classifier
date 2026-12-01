@@ -2,3 +2,4 @@ streamlit>=1.67,<2
 anthropic>=2.8,<3
 pandas>=3.1,<4
 python-dotenv>=1.2,<2
+openai>=1.75,<3
