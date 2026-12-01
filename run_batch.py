@@ -19,7 +19,8 @@ import pandas as pd
 
 from classifier import classify_line, CATEGORIES
 from config import (
-    HAIKU_MODEL, SONNET_MODEL,
+    HAIKU_MODEL, SONNET_MODEL, OPENAI_MODEL,
+    OPENAI_INPUT_PRICE_PER_M, OPENAI_OUTPUT_PRICE_PER_M, OPENAI_API_KEY,
     HAIKU_INPUT_PRICE_PER_M, HAIKU_OUTPUT_PRICE_PER_M,
     SONNET_INPUT_PRICE_PER_M, SONNET_OUTPUT_PRICE_PER_M,
 )
@@ -36,6 +37,7 @@ MAX_ERROR_RATE = 0.10
 MODEL_MAP = {
     "haiku":  (HAIKU_MODEL,  HAIKU_INPUT_PRICE_PER_M,  HAIKU_OUTPUT_PRICE_PER_M),
     "sonnet": (SONNET_MODEL, SONNET_INPUT_PRICE_PER_M, SONNET_OUTPUT_PRICE_PER_M),
+    "openai": (OPENAI_MODEL, OPENAI_INPUT_PRICE_PER_M, OPENAI_OUTPUT_PRICE_PER_M),
 }
 
 
@@ -48,6 +50,12 @@ def _short(value, n: int) -> str:
 
 def run_batch(model_key: str = "haiku", force: bool = False) -> int:
     """Run the batch. Returns a process exit code (0 = ok, 1 = problem)."""
+    if os.getenv("SPEND_CLASSIFIER_DISABLE_LIVE", "").strip() == "1":
+        print("Live API calls are disabled.")
+        return 1
+    if model_key == "openai" and not OPENAI_API_KEY:
+        print("Set OPENAI_API_KEY locally before running a paid benchmark.")
+        return 1
     model_id, price_in, price_out = MODEL_MAP[model_key]
     model_slug = model_id.replace("/", "-")
 
@@ -105,9 +113,9 @@ def run_batch(model_key: str = "haiku", force: bool = False) -> int:
     # --- Cost ---
     total_in  = results_df["input_tokens"].sum()
     total_out = results_df["output_tokens"].sum()
-    cost = (total_in * price_in + total_out * price_out) / 1_000_000
+    cost = (total_in * price_in + total_out * price_out) / 1_000_000 if price_in is not None and price_out is not None else None
     print(f"\nTokens:  {total_in:,} in  /  {total_out:,} out")
-    print(f"Cost:    ${cost:.4f}  ({model_id})")
+    print(f"Estimated cost: ${cost:.4f} ({model_id})" if cost is not None else "Estimated cost: unknown (configure token prices)")
 
     # --- Accuracy ---
     answer_cols = ["line_id", "correct_category"] + (["note"] if "note" in answers.columns else [])
@@ -174,7 +182,7 @@ def run_batch(model_key: str = "haiku", force: bool = False) -> int:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument(
-        "--model", choices=["haiku", "sonnet"], default="haiku",
+        "--model", choices=["haiku", "sonnet", "openai"], default="haiku",
         help="Model to use (default: haiku)"
     )
     parser.add_argument(
